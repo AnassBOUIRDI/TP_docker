@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire de Tâches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Gestionnaire de Tâches</h1>
+        
+        <!-- Messages flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Bouton créer -->
+        <div class="actions">
+            <a href="{{ url_for('main.create') }}" class="btn btn-primary">Nouvelle Tâche</a>
+        </div>
+        
+        <!-- Liste des tâches -->
+        <div class="tasks">
+            {% if tasks %}
+                {% for task in tasks %}
+                    <div class="task-card {% if task.completed %}completed{% endif %}">
+                        <div class="task-header">
+                            <h3>{{ task.title }}</h3>
+                            <div class="task-actions">
+                                <form method="POST" action="{{ url_for('main.toggle', task_id=task.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm {% if task.completed %}btn-warning{% else %}btn-success{% endif %}">
+                                        {% if task.completed %}Marquer non complétée{% else %}Marquer complétée{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{{ url_for('main.update', task_id=task.id) }}" class="btn btn-sm btn-info">Modifier</a>
+                                <form method="POST" action="{{ url_for('main.delete', task_id=task.id) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if task.description %}
+                            <p class="task-description">{{ task.description }}</p>
+                        {% endif %}
+                        <div class="task-footer">
+                            <small>Créée le {{ task.created_at.strftime('%d/%m/%Y à %H:%M') }}</small>
+                            {% if task.completed %}
+                                <span class="badge badge-success">Complétée</span>
+                            {% else %}
+                                <span class="badge badge-warning">En cours</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-tasks">Aucune tâche pour le moment. Créez-en une !</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+
